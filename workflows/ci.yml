@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  FOUNDRY_PROFILE: default
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Formatting
+        run: forge fmt --check
+
+      - name: Build
+        run: forge build
+
+      - name: Conservation invariants (worked example — must pass)
+        run: forge test -vv
+
+      - name: Negative control (buggy market — must FAIL on C2)
+        run: |
+          if forge test --profile demo; then
+            echo "::error::demo profile passed, but the buggy market must break the C2 invariant"
+            exit 1
+          else
+            echo "Negative control failed as expected — the kit catches the exit bug."
+          fi
