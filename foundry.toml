@@ -1,0 +1,41 @@
+[profile.default]
+src = "src"
+test = "test"          # the worked example; `demo/` (the deliberately-buggy negative control) is excluded here
+out = "out"
+libs = []              # dependency-free: no forge-std, no remappings
+solc_version = "0.8.26"
+optimizer = true
+optimizer_runs = 200
+
+[profile.default.invariant]
+runs = 256
+depth = 128
+fail_on_revert = false   # the adapter swallows reverting actions; only invariant breaks should fail the run
+call_override = false
+
+# A heavier sweep for a final pass: `forge test --profile heavy`
+[profile.heavy.invariant]
+runs = 500
+depth = 250
+fail_on_revert = false
+call_override = false
+
+# The deliberately-buggy negative control. Run with `forge test --profile demo` — expected to FAIL on C2, proving
+# the kit catches a real "exit released the wrong amount" break.
+[profile.demo]
+src = "src"
+test = "demo"
+out = "out"
+libs = []
+solc_version = "0.8.26"
+optimizer = true
+optimizer_runs = 200
+
+[profile.demo.invariant]
+runs = 256
+depth = 128
+fail_on_revert = false
+call_override = false
+
+[fmt]
+line_length = 120
